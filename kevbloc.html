@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101014">
+<title>Kevbloc</title>
+<style>
+:root{--bg:#0b0b0f;--panel:#15151c;--panel2:#1d1d26;--line:#30303b;--muted:#92929f;--text:#f5f5f7;--accent:#ff8500;--accent-soft:#42270f;--green:#6de0a4}
+*{box-sizing:border-box}
+html,body{margin:0;height:100dvh;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit}
+.app{display:flex;flex-direction:column;height:100dvh;width:100%}
+.topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 16px;background:#101015;border-bottom:1px solid var(--line);flex-shrink:0}
+.title-wrap{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto}
+.app-name{font-weight:900;font-size:18px;letter-spacing:.3px;white-space:nowrap}
+.doc-title{background:#101016;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 10px;min-width:140px;width:min(260px,100%);outline:0}
+.doc-title:focus{border-color:var(--accent)}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;padding:7px 12px;white-space:nowrap;font-size:13px}
+button:hover{border-color:#686875}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#17110a;font-weight:800}
+button.ghost{background:transparent}
+.editor-wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:14px 16px;max-width:1100px;width:100%;margin:0 auto}
+.editor{flex:1 1 auto;width:100%;height:100%;resize:none;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);padding:18px;font:15px/1.65 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;outline:0;overflow-y:auto}
+.editor:focus{border-color:#525263}
+.statusbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 16px;border-top:1px solid var(--line);background:#101015;color:var(--muted);font-size:12px;flex-shrink:0}
+.saved-dot{color:var(--green)}
+.toast{position:fixed;bottom:48px;left:50%;transform:translateX(-50%);background:#24242d;border:1px solid #555563;color:#fff;padding:9px 14px;border-radius:9px;z-index:50;display:none;box-shadow:0 8px 30px #0009;max-width:calc(100vw - 24px);text-align:center}
+.toast.show{display:block}
+@media(max-width:640px){
+  .topbar{padding:8px 10px;gap:8px}
+  .title-wrap{width:100%}
+  .doc-title{flex:1 1 auto;width:auto}
+  .actions{width:100%;justify-content:space-between}
+  .actions button{flex:1 1 auto;padding:8px 6px;font-size:12px}
+  .editor-wrap{padding:10px}
+  .editor{padding:13px;font-size:15px}
+  .statusbar{padding:7px 10px;font-size:11px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="title-wrap">
+      <div class="app-name">Kevbloc</div>
+      <input id="docTitle" class="doc-title" type="text" value="Ma note" maxlength="80" placeholder="Titre de la note" aria-label="Titre de la note">
+    </div>
+    <div class="actions">
+      <button id="newBtn" class="ghost" title="Nouvelle note">Nouveau</button>
+      <button id="clearBtn" class="ghost" title="Effacer le texte">Effacer</button>
+      <button id="saveTxtBtn" class="primary">Enregistrer .TXT</button>
+      <button id="saveHtmlBtn">Enregistrer .HTML</button>
+    </div>
+  </header>
+
+  <main class="editor-wrap">
+    <textarea id="editor" class="editor" placeholder="Commence à écrire ici..." spellcheck="true" aria-label="Zone de texte"></textarea>
+  </main>
+
+  <footer class="statusbar">
+    <span id="stats">0 mot · 0 caractère</span>
+    <span id="saveStatus" class="saved-dot">● Sauvegarde locale active</span>
+  </footer>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(()=>{
+  'use strict';
+  const STORAGE_KEY = 'kevbloc_data_v1';
+  const editor = document.getElementById('editor');
+  const docTitle = document.getElementById('docTitle');
+  const stats = document.getElementById('stats');
+  const saveStatus = document.getElementById('saveStatus');
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>toastEl.classList.remove('show'), 2200);
+  }
+
+  function safeFilename(name){
+    const cleaned = (name || 'note').trim().replace(/[^a-zA-Z0-9À-ÿ_-]+/g, '_').replace(/^_+|_+$/g, '');
+    return cleaned || 'note';
+  }
+
+  function escapeHtml(str){
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function updateStats(){
+    const text = editor.value;
+    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    const chars = text.length;
+    stats.textContent = `${words} ${words > 1 ? 'mots' : 'mot'} · ${chars} ${chars > 1 ? 'caractères' : 'caractère'}`;
+  }
+
+  function saveLocal(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        title: docTitle.value,
+        content: editor.value,
+        updatedAt: Date.now()
+      }));
+      saveStatus.textContent = '● Sauvegardé localement';
+    }catch(e){
+      saveStatus.textContent = '○ Sauvegarde locale indisponible';
+    }
+  }
+
+  function loadLocal(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return;
+      const data = JSON.parse(raw);
+      if(typeof data.title === 'string') docTitle.value = data.title;
+      if(typeof data.content === 'string') editor.value = data.content;
+    }catch(e){}
+  }
+
+  function downloadFile(content, mime, ext){
+    const blob = new Blob([content], {type: mime});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = safeFilename(docTitle.value) + '.' + ext;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1500);
+  }
+
+  document.getElementById('saveTxtBtn').addEventListener('click', ()=>{
+    downloadFile(editor.value, 'text/plain;charset=utf-8', 'txt');
+    toast('Fichier .TXT enregistré');
+  });
+
+  document.getElementById('saveHtmlBtn').addEventListener('click', ()=>{
+    const title = escapeHtml(docTitle.value.trim() || 'Note Kevbloc');
+    const body = escapeHtml(editor.value);
+    const htmlDoc = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.65;color:#1b1b1f;background:#fff}
+  h1{font-size:24px;border-bottom:1px solid #e5e5ea;padding-bottom:10px;margin-bottom:20px}
+  pre{white-space:pre-wrap;word-wrap:break-word;font:inherit;margin:0}
+</style>
+</head>
+<body>
+  <h1>${title}</h1>
+  <pre>${body}</pre>
+</body>
+</html>`;
+    downloadFile(htmlDoc, 'text/html;charset=utf-8', 'html');
+    toast('Fichier .HTML enregistré');
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', ()=>{
+    if(!editor.value) return;
+    if(confirm('Effacer tout le texte de la note ?')){
+      editor.value = '';
+      updateStats();
+      saveLocal();
+      toast('Texte effacé');
+    }
+  });
+
+  document.getElementById('newBtn').addEventListener('click', ()=>{
+    if((editor.value || docTitle.value !== 'Ma note') && !confirm('Créer une nouvelle note ? Le contenu actuel sera remplacé.')) return;
+    docTitle.value = 'Ma note';
+    editor.value = '';
+    updateStats();
+    saveLocal();
+    editor.focus();
+    toast('Nouvelle note prête');
+  });
+
+  editor.addEventListener('input', ()=>{
+    updateStats();
+    saveLocal();
+  });
+  docTitle.addEventListener('input', saveLocal);
+
+  loadLocal();
+  updateStats();
+})();
+</script>
+</body>
+</html>
+```[cite: 2]

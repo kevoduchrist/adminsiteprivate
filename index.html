@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>KÉVO VAULT</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --card: rgba(24, 24, 27, 0.8);
+      --border: rgba(255, 196, 0, 0.28);
+      --gold: #ffc400;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255, 196, 0, 0.14), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .box {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--gold);
+    }
+    .list {
+      display: grid;
+      gap: 12px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .row span {
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-left: 8px;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 196, 0, 0.14);
+      color: var(--gold);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+    }
+    .lock {
+      text-align: center;
+      padding: 20px 8px;
+    }
+    .lock input {
+      display: block;
+      margin: 14px auto;
+      padding: 11px 14px;
+      width: 210px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.5);
+      color: var(--text);
+      text-align: center;
+      letter-spacing: 0.25em;
+      font-size: 1.05rem;
+    }
+    .err { color: #f87171; min-height: 20px; font-size: 0.85rem; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div id="lockView" class="lock">
+      <h1>Accès Privé</h1>
+      <input id="pin" type="password" maxlength="8" placeholder="••••" />
+      <button id="unlockBtn" class="btn" type="button">Déverrouiller</button>
+      <div id="err" class="err"></div>
+    </div>
+
+    <div id="vaultView" class="hidden">
+      <div class="top">
+        <h1>KÉVO VAULT</h1>
+        <button id="lockBtn" class="btn btn-ghost" type="button">Verrouiller</button>
+      </div>
+      <div id="list" class="list"></div>
+    </div>
+  </div>
+
+  <script>
+    const PIN = "k3v0";
+    const KEY = "kevo_vault_ok";
+    const FILES = [
+      { label: "KevRun", file: "kevrun.html" },
+      { label: "KevChat", file: "kevchat.html" },
+      { label: "KevStudio", file: "kevstudio.html" },
+      { label: "KBeatz", file: "kbeatz.html" },
+      { label: "KevBloc", file: "kevbloc.html" }
+    ];
+
+    const lockView = document.getElementById("lockView");
+    const vaultView = document.getElementById("vaultView");
+    const pin = document.getElementById("pin");
+    const err = document.getElementById("err");
+    const list = document.getElementById("list");
+
+    async function downloadFile(file) {
+      try {
+        const res = await fetch(file, { cache: "no-store" });
+        if (!res.ok) throw new Error();
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = file;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      } catch {
+        const a = document.createElement("a");
+        a.href = file;
+        a.download = file;
+        a.click();
+      }
+    }
+
+    function render() {
+      list.innerHTML = FILES.map(f => `
+        <div class="row">
+          <div><strong>${f.label}</strong><span>${f.file}</span></div>
+          <div class="actions">
+            <a class="btn btn-ghost" href="${f.file}" target="_blank" rel="noopener">Ouvrir</a>
+            <button class="btn" type="button" data-dl="${f.file}">Télécharger</button>
+          </div>
+        </div>
+      `).join("");
+
+      list.querySelectorAll("[data-dl]").forEach(b => {
+        b.addEventListener("click", () => downloadFile(b.dataset.dl));
+      });
+    }
+
+    function openVault() {
+      sessionStorage.setItem(KEY, "1");
+      lockView.classList.add("hidden");
+      vaultView.classList.remove("hidden");
+      render();
+    }
+
+    function unlock() {
+      if (pin.value.trim() === PIN) {
+        err.textContent = "";
+        openVault();
+      } else {
+        err.textContent = "PIN incorrect";
+      }
+    }
+
+    document.getElementById("unlockBtn").addEventListener("click", unlock);
+    pin.addEventListener("keydown", e => { if (e.key === "Enter") unlock(); });
+    document.getElementById("lockBtn").addEventListener("click", () => {
+      sessionStorage.removeItem(KEY);
+      pin.value = "";
+      vaultView.classList.add("hidden");
+      lockView.classList.remove("hidden");
+    });
+
+    if (sessionStorage.getItem(KEY) === "1") openVault();
+  </script>
+</body>
+</html>

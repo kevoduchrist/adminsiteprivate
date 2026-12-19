@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101014">
+<title>KBeatz — Beat Maker Studio</title>
+<style>
+:root{--bg:#0b0b0f;--panel:#15151c;--panel2:#1d1d26;--line:#30303b;--muted:#92929f;--text:#f5f5f7;--orange:#ff8500;--orange2:#ffad42;--green:#6de0a4;--red:#ff626b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100dvh;overflow-x:clip}
+button,input,select{font:inherit;max-width:100%}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:9px 12px;white-space:nowrap}
+button:hover{border-color:#686875}button:active{transform:translateY(1px)}
+button.primary{background:var(--orange);border-color:var(--orange);color:#17110a;font-weight:800}
+button.active{background:#42270f;border-color:var(--orange);color:#ffb45e}
+button:disabled{opacity:.45;cursor:not-allowed}
+
+.topbar{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;border-bottom:1px solid var(--line);background:#101015;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;letter-spacing:.3px;min-width:0}
+.logo{width:36px;height:36px;flex:0 0 36px;border-radius:11px;background:linear-gradient(145deg,#ffad42,#f56b00);display:grid;place-items:center;color:#17110a;font-weight:1000;font-size:20px}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px;font-weight:700}
+.top-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.status{color:var(--green);font-size:11px;border:1px solid #28563d;background:#11261b;padding:5px 8px;border-radius:20px;white-space:nowrap}
+
+.app{width:100%;max-width:1500px;margin:0 auto;padding:14px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px;align-items:start}
+.sidebar,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;min-width:0}
+.sidebar{padding:13px;position:sticky;top:78px}
+.side-title{font-size:10px;letter-spacing:1.5px;color:var(--muted);font-weight:800;margin:5px 8px 10px}
+.nav{display:grid;gap:5px}
+.nav button{text-align:left;background:transparent;border-color:transparent;padding:11px}
+.nav button.active{background:#302014;border-color:#5d3818;color:#ffb45e}
+.project-box{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.project-box input{width:100%;background:#101016;border:1px solid var(--line);border-radius:8px;color:white;padding:9px}
+
+.main{min-width:0;display:grid;gap:14px}
+.transport{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:11px 14px}
+.transport .spacer{flex:1 1 auto;min-width:8px}
+.tempo{display:flex;align-items:center;gap:6px;background:#101016;border:1px solid var(--line);padding:4px 8px;border-radius:9px}
+.tempo input{width:56px;background:transparent;color:white;border:0;text-align:center;font-weight:800;font-size:17px;outline:0}
+.meter{color:var(--muted);font-size:11px}
+
+.section-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:13px 15px;border-bottom:1px solid var(--line)}
+.section-head h2{margin:0;font-size:14px}
+.section-head p{margin:2px 0 0;color:var(--muted);font-size:11px}
+.section-body{padding:14px;min-width:0}
+.workspace{display:grid;gap:14px;min-width:0}
+
+.pattern-tools{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.pattern-tools select,.pattern-tools input{background:#101016;color:white;border:1px solid var(--line);border-radius:8px;padding:8px}
+
+.seq-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+.seq{width:max-content;min-width:100%;display:grid;gap:6px}
+.seq-row{display:grid;grid-template-columns:116px repeat(32,26px);gap:4px;align-items:center}
+.track-name{position:sticky;left:0;z-index:2;background:var(--panel);display:flex;align-items:center;gap:6px;font-size:11px;color:#ddd;padding-right:6px;box-shadow:6px 0 10px -6px #000}
+.track-dot{width:8px;height:8px;flex:0 0 8px;border-radius:3px;background:var(--orange)}
+.step{height:31px;border-radius:5px;background:#292932;border:1px solid #383844;padding:0;min-width:0}
+.step:nth-child(4n+2){margin-left:2px}
+.step.on{background:var(--orange);border-color:#ffb45e;box-shadow:0 0 10px #ff850033}
+.step.playhead{outline:2px solid #fff;outline-offset:1px}
+.track-controls{display:flex;gap:4px;margin-left:auto}
+.mini{font-size:10px;padding:3px 6px;border-radius:6px}
+
+.piano-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.piano-tools select{background:#101016;color:white;border:1px solid var(--line);padding:8px;border-radius:8px}
+.roll{width:100%;overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:9px;max-height:410px;background:#111117}
+.roll-grid{position:relative;width:1408px;height:330px;background-image:linear-gradient(to right,#292934 1px,transparent 1px),linear-gradient(to bottom,#292934 1px,transparent 1px);background-size:44px 27.5px}
+.roll-grid:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0 26.5px,#ffffff08 26.5px 27.5px);pointer-events:none}
+.note{position:absolute;height:21px;border-radius:5px;background:var(--orange);border:1px solid #ffc078;box-shadow:0 2px 7px #0008;cursor:grab;z-index:2}
+.note.selected{outline:2px solid white}
+.roll-labels{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;color:var(--muted);font-size:10px;padding:6px 2px}
+
+.mixer{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.channel{background:#101016;border:1px solid var(--line);border-radius:10px;padding:10px}
+.channel strong{font-size:12px}
+.channel input{width:100%;accent-color:var(--orange);margin-top:12px}
+.channel small{color:var(--muted)}
+.instrument-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.instrument{padding:12px;text-align:left;white-space:normal}
+.instrument b{display:block;font-size:12px}
+.instrument span{font-size:10px;color:var(--muted)}
+
+.footer-note{font-size:11px;color:var(--muted);text-align:center;padding:4px}
+.modal-back{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:18px;z-index:30}
+.modal-back.show{display:flex}
+.modal{width:min(480px,100%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.modal h3{margin:0 0 10px}
+.modal p{color:var(--muted);font-size:12px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.toast{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#24242d;border:1px solid #555563;color:white;padding:10px 14px;border-radius:10px;z-index:50;display:none;box-shadow:0 8px 30px #0009;max-width:calc(100vw - 24px);text-align:center}
+.toast.show{display:block}
+
+@media(max-width:900px){
+  .app{grid-template-columns:1fr;padding:10px;gap:10px}
+  .sidebar{position:static;padding:8px}
+  .nav{grid-template-columns:repeat(4,1fr);gap:4px}
+  .nav button{text-align:center;padding:9px 4px;font-size:11px}
+  .side-title,.project-box{display:none}
+}
+@media(max-width:600px){
+  .topbar{padding:8px 10px}
+  .top-actions .status{display:none}
+  .brand{font-size:17px}
+  .top-actions button{padding:8px 10px;font-size:12px}
+  .transport{padding:9px;gap:6px}
+  .transport button{padding:8px 10px;font-size:12px}
+  .transport .spacer{display:none}
+  .tempo{order:5;flex:1 1 auto;justify-content:center}
+  .section-body{padding:10px}
+  .seq-row{grid-template-columns:94px repeat(32,24px);gap:3px}
+  .step{height:29px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="logo">K</div><div>KBeatz<small>BEAT MAKER STUDIO</small></div></div>
+  <div class="top-actions"><span class="status">● MODE HORS LIGNE</span><button id="helpBtn">Aide</button><button id="saveBtn">Enregistrer</button></div>
+</header>
+<div class="app">
+  <aside class="sidebar">
+    <div class="side-title">ESPACE DE TRAVAIL</div>
+    <nav class="nav">
+      <button class="active" data-view="beat">▦ &nbsp; Beat</button>
+      <button data-view="piano">♬ &nbsp; Piano roll</button>
+      <button data-view="instruments">♫ &nbsp; Sons</button>
+      <button data-view="mixer">☷ &nbsp; Mixer</button>
+    </nav>
+    <div class="project-box"><div class="side-title">PROJET</div><input id="projectName" value="Mon premier beat" maxlength="40"><p class="meter">Projet sauvegardé localement sur cet appareil.</p></div>
+  </aside>
+  <main class="main">
+    <section class="panel transport">
+      <button class="primary" id="playBtn">▶ Lecture</button><button id="stopBtn">■ Stop</button><button id="clearBtn">Effacer</button>
+      <div class="spacer"></div>
+      <div class="tempo"><span class="meter">BPM</span><input id="bpm" type="number" min="40" max="240" value="120"><span class="meter">♩</span></div>
+      <button id="metronomeBtn" class="active">Métronome ON</button>
+      <button id="exportBtn" class="primary">Exporter ▾</button>
+    </section>
+    <div class="workspace">
+      <section class="panel view" id="view-beat">
+        <div class="section-head"><div><h2>Drum machine</h2><p>Construis ton rythme en activant les pas.</p></div><span class="meter">32 PAS · 2 MESURES</span></div>
+        <div class="section-body">
+          <div class="pattern-tools">
+            <button id="exampleBtn" class="primary">Charger un exemple</button>
+            <button id="presetBtn">Groove simple</button>
+            <button id="christmasBtn">🎅 Son du Père Noël</button>
+            <button id="birthdayBtn">🎂 Anniversaire</button>
+            <button id="randomBtn">Aléatoire</button>
+            <button id="allOffBtn">Tout couper</button>
+            <select id="patternSelect"><option value="0">Pattern A</option><option value="1">Pattern B</option><option value="2">Pattern C</option></select>
+            <button id="addPatternBtn">+ Pattern</button>
+          </div>
+          <div class="seq-wrap"><div class="seq" id="sequencer"></div></div>
+        </div>
+      </section>
+      <section class="panel view" id="view-piano" hidden>
+        <div class="section-head"><div><h2>Piano roll</h2><p>Grille étendue sur 2 mesures : clique pour ajouter ou retirer une note.</p></div><span class="meter">2 OCTAVES · 2 MESURES</span></div>
+        <div class="section-body">
+          <div class="piano-tools">
+            <select id="melodySound">
+              <option value="keys">Piano doux</option>
+              <option value="ep">Piano électrique</option>
+              <option value="bass">Basse</option>
+              <option value="synth">Synthé</option>
+              <option value="pluck">Pluck</option>
+              <option value="bell">Clochettes de Noël</option>
+              <option value="birthday">Anniversaire</option>
+            </select>
+            <button id="addNoteBtn">Ajouter note</button>
+            <button id="clearNotesBtn">Effacer mélodie</button>
+            <label class="meter">Durée <select id="noteLength"><option value="1">1 temps</option><option value="2">2 temps</option><option value="0.5">½ temps</option></select></label>
+          </div>
+          <div class="roll"><div class="roll-grid" id="rollGrid"></div></div><div class="roll-labels"><span>DO 5</span><span>DO 4</span><span>DO 3</span><span>Mesure 1 → Mesure 2</span></div>
+        </div>
+      </section>
+      <section class="panel view" id="view-instruments" hidden>
+        <div class="section-head"><div><h2>Bibliothèque de sons</h2><p>Choisis un son puis joue-le avec les touches de ton clavier.</p></div></div>
+        <div class="section-body"><div class="instrument-grid" id="instrumentGrid"></div><p class="meter">Astuce : les sons sont synthétisés par le navigateur. Pour des instruments acoustiques ultra-réalistes, il faudra ajouter des banques de samples.</p></div>
+      </section>
+      <section class="panel view" id="view-mixer" hidden>
+        <div class="section-head"><div><h2>Table de mixage</h2><p>Règle les niveaux de chaque famille de sons.</p></div><button id="resetMixerBtn">Réinitialiser</button></div>
+        <div class="section-body"><div class="mixer" id="mixer"></div><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px"><label class="meter">Réverbération <input id="reverb" type="range" min="0" max="80" value="12"></label><label class="meter">Echo <input id="delay" type="range" min="0" max="60" value="0"></label><label class="meter">Master <input id="master" type="range" min="0" max="100" value="80"></label></div></div>
+      </section>
+    </div>
+    <div class="footer-note">KBeatz · Crée, compose et exporte tes idées musicales.</div>
+  </main>
+</div>
+<div class="modal-back" id="exportModal"><div class="modal"><h3>Exporter ton beat</h3><p>WAV fonctionne hors connexion. L'export MP3 dépend du support audio de ton navigateur ; si le navigateur ne propose pas d'encodage MP3, utilise le WAV comme master puis convertis-le en MP3 avec un convertisseur local.</p><div style="display:grid;gap:8px"><button class="primary" id="wavBtn">⬇ Exporter en WAV</button><button id="mp3Btn">⬇ Exporter en MP3 (si pris en charge)</button></div><div class="modal-actions"><button id="closeExport">Fermer</button></div></div></div>
+<div class="modal-back" id="helpModal"><div class="modal"><h3>Bien démarrer sur KBeatz</h3><p><b>1.</b> Dans Beat, active les cases sur les 2 mesures pour programmer ta batterie. Utilise « Charger un exemple », « 🎅 Son du Père Noël » ou « 🎂 Anniversaire ».<br><b>2.</b> Dans Piano roll, clique sur la grille étendue pour placer les notes sur 2 mesures.<br><b>3.</b> Dans Sons, choisis un timbre et joue les touches A, W, S, E, D, F, T, G, Y, H, U, J.<br><b>4.</b> Dans Mixer, règle les volumes et les effets.<br><b>5.</b> Lance Lecture puis exporte ton morceau en WAV.</p><p>Le projet peut être sauvegardé sur cet appareil avec le bouton Enregistrer.</p><div class="modal-actions"><button id="closeHelp" class="primary">Compris</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const drumDefs=[
+ {name:'Kick',key:'kick',color:'#ff8500',freq:58},
+ {name:'Snare',key:'snare',color:'#ffad42',freq:180},
+ {name:'Closed Hat',key:'hat',color:'#e6d28c',freq:7000},
+ {name:'Open Hat',key:'openhat',color:'#b6a2ff',freq:6500},
+ {name:'Clap',key:'clap',color:'#ff6d8c',freq:1200},
+ {name:'Tom',key:'tom',color:'#63c9ff',freq:120}
+];
+const soundDefs=[
+ ['Piano doux','keys','Touches rondes'],
+ ['Piano électrique','ep','Vintage'],
+ ['Basse','bass','Grave et profond'],
+ ['Synthé lead','synth','Mélodie brillante'],
+ ['Pluck','pluck','Attaque courte'],
+ ['Orgue','organ','Soutenu'],
+ ['Flûte','flute','Doux et aérien'],
+ ['Cordes','strings','Nappe chaleureuse'],
+ ['Clochettes de Noël','bell','Tintement festif'],
+ ['Anniversaire','birthday','Carillon joyeux']
+];
+let patterns=[drumDefs.map(()=>Array(32).fill(false)),drumDefs.map(()=>Array(32).fill(false)),drumDefs.map(()=>Array(32).fill(false))];
+let activePattern=0,notes=[],selectedSound='keys',isPlaying=false,step=0,clock=null,metronome=true,ctx=null,masterGain=null,selectedNote=-1;
+const levels={kick:85,snare:75,hat:48,openhat:42,clap:60,tom:65,melody:75};
+const keys=['A','W','S','E','D','F','T','G','Y','H','U','J'];
+const noteNames=['DO','DO♯','RÉ','RÉ♯','MI','FA','FA♯','SOL','SOL♯','LA','LA♯','SI'];
+function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2400)}
+function audio(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();masterGain=ctx.createGain();masterGain.gain.value=Number($('master').value)/100;masterGain.connect(ctx.destination)}if(ctx.state==='suspended' && !(typeof OfflineAudioContext!=='undefined' && ctx instanceof OfflineAudioContext))ctx.resume();return ctx}
+function envGain(c,t,d,peak=.5){let g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);return g}
+function tone(freq,dur=.25,type='sine',vol=.2,when=0){let c=audio(),t=c.currentTime+when,o=c.createOscillator(),g=envGain(c,t,dur,vol);o.type=type;o.frequency.setValueAtTime(freq,t);o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+dur+.03)}
+function noise(dur=.15,vol=.2,when=0,filter=8000){let c=audio(),t=c.currentTime+when,n=Math.floor(c.sampleRate*dur),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;let s=c.createBufferSource();s.buffer=b;let f=c.createBiquadFilter();f.type='highpass';f.frequency.value=filter;let g=envGain(c,t,dur,vol);s.connect(f);f.connect(g);g.connect(masterGain);s.start(t)}
+function playDrum(k,when=0){let c=audio(),t=c.currentTime+when;if(k==='kick'){let o=c.createOscillator(),g=envGain(c,t,.42,(levels.kick/100)*.8);o.frequency.setValueAtTime(145,t);o.frequency.exponentialRampToValueAtTime(42,t+.22);o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+.45)}
+else if(k==='snare'){noise(.19,levels.snare/100*.42,when,900);tone(190,.12,'triangle',.12,when)}
+else if(k==='hat'||k==='openhat'){noise(k==='hat'?.055:.32,levels[k]/100*.24,when,6000)}
+else if(k==='clap'){for(let i=0;i<3;i++)noise(.045,levels.clap/100*.22,when+i*.025,1300)}
+else if(k==='tom'){let o=c.createOscillator(),g=envGain(c,t,.28,levels.tom/100*.5);o.type='sine';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(75,t+.25);o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+.3)}}
+function midiFreq(m){return 440*Math.pow(2,(m-69)/12)}
+function playNote(m,dur=.35,kind=selectedSound,when=0){
+  let c=audio(),t=c.currentTime+when,f=midiFreq(m),v=levels.melody/100*.25;
+  let o=c.createOscillator(),g=envGain(c,t,dur,v);
+  let type=kind==='keys'||kind==='ep'?'triangle':kind==='bass'?'sawtooth':kind==='organ'?'square':kind==='strings'?'sawtooth':kind==='flute'||kind==='bell'||kind==='birthday'?'sine':'triangle';
+  o.type=type;o.frequency.setValueAtTime(f,t);
+  if(kind==='ep')o.frequency.setValueAtTime(f*2,t);
+  if(kind==='pluck')o.frequency.exponentialRampToValueAtTime(f*.98,t+dur);
+  o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+dur+.04);
+  if(kind==='strings'){let o2=c.createOscillator();o2.type='sawtooth';o2.frequency.value=f*1.005;let g2=envGain(c,t,dur,v*.35);o2.connect(g2);g2.connect(masterGain);o2.start(t);o2.stop(t+dur+.04)}
+  if(kind==='bell'||kind==='birthday'){
+    let ratio=kind==='birthday'?2:2.76;
+    o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.985,t+dur);
+    let o2=c.createOscillator(),g2=envGain(c,t,dur*.85,v*(kind==='birthday'?.45:.32));
+    o2.type='sine';o2.frequency.setValueAtTime(f*ratio,t);o2.frequency.exponentialRampToValueAtTime(f*(ratio-.06),t+dur*.85);
+    o2.connect(g2);g2.connect(masterGain);o2.start(t);o2.stop(t+dur*.9);
+  }
+}
+function renderSeq(){let root=$('sequencer');root.innerHTML='';drumDefs.forEach((d,r)=>{let row=document.createElement('div');row.className='seq-row';let name=document.createElement('div');name.className='track-name';name.innerHTML=`<i class="track-dot" style="background:${d.color}"></i>${d.name}<span class="track-controls"><button class="mini" data-aud="${d.key}">▶</button></span>`;row.append(name);for(let i=0;i<32;i++){let b=document.createElement('button');b.className='step'+(patterns[activePattern][r][i]?' on':'');b.dataset.r=r;b.dataset.i=i;b.title=`${d.name} — pas ${i+1}`;b.onclick=()=>{patterns[activePattern][r][i]=!patterns[activePattern][r][i];b.classList.toggle('on');if(patterns[activePattern][r][i])playDrum(d.key)};row.append(b)}root.append(row)});root.querySelectorAll('[data-aud]').forEach(b=>b.onclick=()=>playDrum(b.dataset.aud))}
+function renderRoll(){let grid=$('rollGrid');grid.innerHTML='';grid.onclick=e=>{if(e.target!==grid)return;let rect=grid.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;let col=Math.max(0,Math.min(31,Math.floor(x/44))),row=Math.max(0,Math.min(11,Math.floor(y/27.5)));let midi=72-row;let found=notes.findIndex(n=>n.col===col&&n.row===row);if(found>=0)notes.splice(found,1);else notes.push({col,row,midi,len:Number($('noteLength').value)});renderRoll()};notes.forEach((n,i)=>{let el=document.createElement('div');el.className='note'+(i===selectedNote?' selected':'');el.style.left=(n.col*44+2)+'px';el.style.top=(n.row*27.5+3)+'px';el.style.width=(n.len*44-4)+'px';el.title=noteNames[n.midi%12]+' · '+(Math.floor(n.midi/12)-1);el.onclick=e=>{e.stopPropagation();selectedNote=i;playNote(n.midi,.25,$('melodySound').value);renderRoll()};el.oncontextmenu=e=>{e.preventDefault();notes.splice(i,1);renderRoll()};grid.append(el)})}
+function renderInstruments(){let g=$('instrumentGrid');g.innerHTML='';soundDefs.forEach(([name,id,desc])=>{let b=document.createElement('button');b.className='instrument'+(selectedSound===id?' active':'');b.innerHTML=`<b>${name}</b><span>${desc}</span>`;b.onclick=()=>{selectedSound=id;$('melodySound').value=id;renderInstruments();playNote(60,.4,id)};g.append(b)})}
+function renderMixer(){let g=$('mixer');g.innerHTML='';[...drumDefs.map(d=>[d.name,d.key]),['Mélodie','melody']].forEach(([name,id])=>{let c=document.createElement('div');c.className='channel';c.innerHTML=`<strong>${name}</strong><br><small id="val-${id}">${levels[id]}%</small><input type="range" min="0" max="100" value="${levels[id]}" data-level="${id}">`;g.append(c)});g.querySelectorAll('input').forEach(i=>i.oninput=()=>{levels[i.dataset.level]=Number(i.value);$('val-'+i.dataset.level).textContent=i.value+'%'})}
+function setView(v){document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!=='view-'+v);document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v))}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+function beatStep(){let p=patterns[activePattern];drumDefs.forEach((d,r)=>{if(p[r][step])playDrum(d.key)});notes.forEach(n=>{if(n.col===step)playNote(n.midi,Math.max(.12,n.len*60/Number($('bpm').value)),$('melodySound').value)});if(metronome&&step%4===0)tone(step===0?1200:800,.025,'square',.025);document.querySelectorAll('.step').forEach(b=>b.classList.toggle('playhead',Number(b.dataset.i)===step));step=(step+1)%32}
+function start(){if(isPlaying)return;audio();isPlaying=true;$('playBtn').textContent='Ⅱ Pause';let interval=60000/Math.max(40,Math.min(240,Number($('bpm').value)||120))/4;beatStep();clock=setInterval(beatStep,interval)}
+function stop(){isPlaying=false;clearInterval(clock);clock=null;step=0;$('playBtn').textContent='▶ Lecture';document.querySelectorAll('.step').forEach(b=>b.classList.remove('playhead'))}
+$('playBtn').onclick=()=>isPlaying?stop():start();$('stopBtn').onclick=stop;
+$('bpm').onchange=()=>{let v=Math.max(40,Math.min(240,Number($('bpm').value)||120));$('bpm').value=v;if(isPlaying){stop();start()}};
+$('metronomeBtn').onclick=()=>{metronome=!metronome;$('metronomeBtn').textContent='Métronome '+(metronome?'ON':'OFF');$('metronomeBtn').classList.toggle('active',metronome)};
+$('patternSelect').onchange=()=>{activePattern=Number($('patternSelect').value);renderSeq()};
+$('addPatternBtn').onclick=()=>{if(patterns.length>=8){toast('Maximum : 8 patterns');return}patterns.push(drumDefs.map(()=>Array(32).fill(false)));activePattern=patterns.length-1;let o=document.createElement('option');o.value=activePattern;o.textContent='Pattern '+String.fromCharCode(65+activePattern);$('patternSelect').append(o);$('patternSelect').value=activePattern;renderSeq()};
+
+function loadExample(){
+  patterns[activePattern]=drumDefs.map(()=>Array(32).fill(false));
+  const demo=[[0,8,16,24],[4,12,20,28],[0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30],[14,30],[12,28],[6,22]];
+  demo.forEach((steps,r)=>steps.forEach(i=>patterns[activePattern][r][i]=true));
+  notes=[
+    {col:0,row:5,midi:67,len:2},{col:4,row:3,midi:71,len:1},
+    {col:8,row:1,midi:74,len:2},{col:12,row:3,midi:71,len:1},
+    {col:16,row:5,midi:67,len:2},{col:20,row:3,midi:71,len:1},
+    {col:24,row:1,midi:76,len:2},{col:28,row:3,midi:71,len:1}
+  ];
+  $('bpm').value=100;$('melodySound').value='pluck';selectedSound='pluck';
+  renderSeq();renderRoll();renderInstruments();
+  toast('Exemple chargé : groove afro-pop à 100 BPM');
+}
+$('exampleBtn').onclick=loadExample;
+
+function loadChristmas(){
+  patterns[activePattern]=drumDefs.map(()=>Array(32).fill(false));
+  const festive=[[0,8,16,24],[4,12,20,28],[0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30],[14,30],[12,28],[7,23]];
+  festive.forEach((steps,r)=>steps.forEach(i=>patterns[activePattern][r][i]=true));
+  notes=[
+    {col:0,row:5,midi:76,len:1},{col:2,row:5,midi:76,len:1},{col:4,row:5,midi:76,len:2},
+    {col:8,row:5,midi:76,len:1},{col:10,row:5,midi:76,len:1},{col:12,row:5,midi:76,len:2},
+    {col:16,row:5,midi:76,len:1},{col:18,row:7,midi:72,len:1},{col:20,row:3,midi:79,len:1},
+    {col:22,row:5,midi:76,len:1},{col:24,row:7,midi:72,len:1},{col:26,row:5,midi:76,len:1},{col:28,row:5,midi:79,len:2}
+  ];
+  $('bpm').value=110;$('melodySound').value='bell';selectedSound='bell';
+  renderSeq();renderRoll();renderInstruments();
+  toast('🎅 Christmas Magic chargé : clochettes festives à 110 BPM');
+}
+$('christmasBtn').onclick=loadChristmas;
+
+function loadBirthday(){
+  patterns[activePattern]=drumDefs.map(()=>Array(32).fill(false));
+  const party=[[0,8,16,24],[4,12,20,28],[0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30],[15,31],[12,28],[6,22]];
+  party.forEach((steps,r)=>steps.forEach(i=>patterns[activePattern][r][i]=true));
+  // Joyeux Anniversaire (C4, C4, D4, C4, F4, E4 | C4, C4, D4, C4, G4, F4)
+  const seq=[
+    [0,60,1],[1,60,1],[2,62,2],[4,60,2],[6,65,2],[8,64,4],
+    [12,60,1],[13,60,1],[14,62,2],[16,60,2],[18,67,2],[20,65,4],
+    [24,60,1],[25,60,1],[26,72,2],[28,69,2],[30,65,2],[31,64,2]
+  ];
+  notes=seq.map(([col,midi,len])=>({col,row:Math.max(0,Math.min(11,72-midi)),midi,len}));
+  $('bpm').value=118;$('melodySound').value='birthday';selectedSound='birthday';
+  renderSeq();renderRoll();renderInstruments();
+  toast('🎂 Anniversaire chargé : carillon joyeux à 118 BPM');
+}
+$('birthdayBtn').onclick=loadBirthday;
+
+$('presetBtn').onclick=()=>{let p=patterns[activePattern];p.forEach(a=>a.fill(false));[[0,4,8,12],[4,12],[0,2,4,6,8,10,12,14],[6,14],[4,12],[3,11]].forEach((a,r)=>a.forEach(i=>p[r][i]=true));renderSeq();toast('Groove chargé')};
+$('randomBtn').onclick=()=>{patterns[activePattern].forEach((a,r)=>a.forEach((_,i)=>a[i]=Math.random()<(r===2?.55:r===0?.28:.12)));renderSeq()};
+$('allOffBtn').onclick=()=>{patterns[activePattern].forEach(a=>a.fill(false));renderSeq()};
+$('clearBtn').onclick=()=>{patterns[activePattern].forEach(a=>a.fill(false));notes=[];renderSeq();renderRoll();toast('Pattern et mélodie effacés')};
+$('addNoteBtn').onclick=()=>{notes.push({col:0,row:5,midi:67,len:Number($('noteLength').value)});renderRoll()};
+$('clearNotesBtn').onclick=()=>{notes=[];renderRoll()};
+$('melodySound').onchange=()=>{selectedSound=$('melodySound').value;renderInstruments()};
+$('resetMixerBtn').onclick=()=>{Object.keys(levels).forEach(k=>levels[k]=k==='melody'?75:70);renderMixer();$('master').value=80;$('reverb').value=12;$('delay').value=0};
+$('master').oninput=()=>{if(masterGain)masterGain.gain.value=Number($('master').value)/100};
+$('saveBtn').onclick=saveProject;
+function saveProject(){let data={name:$('projectName').value,bpm:$('bpm').value,patterns,activePattern,notes,levels,metronome,selectedSound};try{localStorage.setItem('kbeatz-project',JSON.stringify(data));toast('Projet sauvegardé sur cet appareil')}catch(e){toast('Sauvegarde impossible : stockage indisponible')}}
+function loadProject(){try{let d=JSON.parse(localStorage.getItem('kbeatz-project'));if(!d)return;$('projectName').value=d.name||'Mon beat';$('bpm').value=d.bpm||120;patterns=d.patterns||patterns;activePattern=d.activePattern||0;notes=d.notes||[];Object.assign(levels,d.levels||{});metronome=d.metronome!==false;selectedSound=d.selectedSound||'keys';$('melodySound').value=selectedSound;$('patternSelect').innerHTML='';patterns.forEach((_,i)=>{let o=document.createElement('option');o.value=i;o.textContent='Pattern '+String.fromCharCode(65+i);$('patternSelect').append(o)});$('patternSelect').value=activePattern;$('metronomeBtn').textContent='Métronome '+(metronome?'ON':'OFF');$('metronomeBtn').classList.toggle('active',metronome)}catch(e){}}
+function makeOfflineBuffer(){let bpm=Math.max(40,Math.min(240,Number($('bpm').value)||120)),seconds=16*60/bpm+1,sr=44100,off=new OfflineAudioContext(2,Math.ceil(seconds*sr),sr),master=off.createGain();master.gain.value=Number($('master').value)/100;master.connect(off.destination);let oldCtx=ctx,oldMaster=masterGain;ctx=off;masterGain=master;for(let s=0;s<32;s++){let t=s*60/bpm/4;drumDefs.forEach((d,r)=>{if(patterns[activePattern][r][s])playDrum(d.key,t)});notes.forEach(n=>{if(n.col===s)playNote(n.midi,Math.max(.12,n.len*60/bpm),$('melodySound').value,t)})}ctx=oldCtx;masterGain=oldMaster;return off.startRendering()}
+function audioBufferToWav(buffer){let channels=buffer.numberOfChannels,len=buffer.length,rate=buffer.sampleRate,bytes=44+len*channels*2,ab=new ArrayBuffer(bytes),v=new DataView(ab),pos=0;function str(s){for(let i=0;i<s.length;i++)v.setUint8(pos++,s.charCodeAt(i))}str('RIFF');v.setUint32(pos,36+len*channels*2,true);pos+=4;str('WAVE');str('fmt ');v.setUint32(pos,16,true);pos+=4;v.setUint16(pos,1,true);pos+=2;v.setUint16(pos,channels,true);pos+=2;v.setUint32(pos,rate,true);pos+=4;v.setUint32(pos,rate*channels*2,true);pos+=4;v.setUint16(pos,channels*2,true);pos+=2;v.setUint16(pos,16,true);pos+=2;str('data');v.setUint32(pos,len*channels*2,true);pos+=4;let data=[];for(let c=0;c<channels;c++)data.push(buffer.getChannelData(c));for(let i=0;i<len;i++)for(let c=0;c<channels;c++){let x=Math.max(-1,Math.min(1,data[c][i]));v.setInt16(pos,x<0?x*32768:x*32767,true);pos+=2}return new Blob([ab],{type:'audio/wav'})}
+function download(blob,ext){let a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=(($('projectName').value||'kbeatz').replace(/[^\w\-]+/g,'_'))+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+$('exportBtn').onclick=()=>$('exportModal').classList.add('show');$('closeExport').onclick=()=>$('exportModal').classList.remove('show');$('wavBtn').onclick=async()=>{try{toast('Rendu audio en cours…');let b=await makeOfflineBuffer();download(audioBufferToWav(b),'wav');toast('Export WAV terminé')}catch(e){console.error(e);toast('Erreur pendant le rendu WAV')}};
+$('mp3Btn').onclick=()=>{let supported=window.MediaRecorder&&MediaRecorder.isTypeSupported('audio/mpeg');if(!supported){toast('MP3 non pris en charge nativement ici. Exporte en WAV.');return}toast('Encodage MP3 direct non disponible dans ce navigateur. Exporte en WAV.');};
+$('helpBtn').onclick=()=>$('helpModal').classList.add('show');$('closeHelp').onclick=()=>$('helpModal').classList.remove('show');
+window.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;let idx=keys.indexOf(e.key.toUpperCase());if(idx>=0)playNote(60+idx,.35,selectedSound)});
+renderSeq();renderRoll();renderInstruments();renderMixer();loadProject();renderSeq();renderRoll();renderInstruments();renderMixer();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#090b12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>KévStudio — Music Studio</title>
+<style>
+:root{--bg:#090b12;--panel:#141b2a;--panel2:#1b2639;--line:#ffffff18;--gold:#ffc400;--cyan:#35d7ff;--muted:#9eabc1;--white:#f4f7ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif}
+body{background:radial-gradient(ellipse at 50% -20%,#273653 0%,#101725 42%,#080a10 82%);touch-action:pan-y}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.app{height:100dvh;max-width:1200px;margin:auto;display:flex;flex-direction:column;gap:11px;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 2px 2px}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(145deg,#ffe77c,#ff9d00);display:grid;place-items:center;color:#15100a;font-size:24px;font-weight:1000;box-shadow:0 7px 25px #ffc40035}
+.brand h1{margin:0;font-size:21px;letter-spacing:.3px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:2px}
+.head-actions{display:flex;gap:7px}.iconbtn{width:40px;height:40px;border-radius:12px;background:#ffffff10;border:1px solid var(--line);font-size:18px}
+.tabs{display:flex;gap:7px;background:#ffffff08;border:1px solid var(--line);padding:5px;border-radius:15px}
+.tab{flex:1;min-width:0;padding:11px 8px;border-radius:11px;background:transparent;color:#aebbd0;font-size:13px;font-weight:800}
+.tab.active{background:linear-gradient(135deg,#ffe16b,#ffad00);color:#191306;box-shadow:0 4px 16px #ffc40025}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{padding:8px 12px;border-radius:10px;background:#ffffff0c;border:1px solid var(--line);font-size:12px;color:#d4dcec}
+.chip.active{border-color:#ffc40085;color:var(--gold);background:#ffc40012}
+.spacer{flex:1}
+.primary{background:linear-gradient(135deg,#ffe16b,#ffad00);color:#171108;font-weight:900;padding:10px 15px;border-radius:11px}
+.panel{flex:1;min-height:0;display:none;background:linear-gradient(160deg,#182235,#0e1420);border:1px solid var(--line);border-radius:19px;padding:13px;box-shadow:0 15px 38px #0005;overflow:hidden}
+.panel.active{display:flex;flex-direction:column;gap:12px}
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panel-title h2{margin:0;font-size:16px}.sub{font-size:11px;color:var(--muted)}
+.instrument-select{background:#222e43;color:#fff;border:1px solid #ffffff25;border-radius:10px;padding:9px 10px;max-width:170px}
+.piano-shell{flex:1;min-height:120px;display:flex;flex-direction:column;background:linear-gradient(180deg,#0a101b,#101827);border:1px solid #ffffff16;border-radius:15px;padding:10px;overflow:hidden}
+.piano-info{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;padding:0 3px 8px}
+.keyboard{flex:1;min-height:100px;display:flex;position:relative;user-select:none;touch-action:none}
+.key{position:relative;flex:1;min-width:0;background:linear-gradient(180deg,#fff 0%,#edf1f7 72%,#c9d2df 100%);border:1px solid #9ca9b9;border-radius:0 0 8px 8px;color:#46546a;display:flex;align-items:flex-end;justify-content:center;padding-bottom:9px;box-shadow:inset 0 -5px 0 #aeb8c7,0 4px 4px #0006;z-index:1;font-size:clamp(8px,1.5vw,12px);font-weight:800;touch-action:none}
+.key small{position:absolute;bottom:3px;right:4px;font-size:8px;opacity:.5}
+.key.black{position:absolute;top:0;height:62%;width:7.1%;background:linear-gradient(180deg,#46536a,#101522 80%);border:1px solid #05070c;border-radius:0 0 6px 6px;z-index:2;box-shadow:inset 0 -4px 0 #05070c,0 5px 8px #0009;color:#c4d0e4;padding-bottom:5px;font-size:clamp(7px,1.2vw,10px)}
+.key.pressed{background:linear-gradient(180deg,#fff0a8,#ffc400);box-shadow:inset 0 -4px 0 #d28c00,0 0 18px #ffc40070;transform:translateY(2px)}
+.key.black.pressed{background:linear-gradient(180deg,#69eaff,#0788b8);box-shadow:inset 0 -4px 0 #075b7a,0 0 15px #35d7ff90}
+.drum-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:10px}
+.pad{border:1px solid #ffffff20;border-radius:17px;background:linear-gradient(145deg,#25334c,#121a29);box-shadow:inset 0 1px #ffffff16,0 7px 15px #0004;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;touch-action:none;user-select:none}
+.pad:active,.pad.hit{transform:scale(.97);background:linear-gradient(145deg,#4b6689,#1c2b41);border-color:#ffc40090;box-shadow:0 0 22px #ffc40035}
+.pad .emoji{font-size:clamp(25px,6vw,43px)}.pad b{font-size:clamp(11px,2vw,14px)}.pad small{font-size:9px;color:#aab7ca}
+.instrument-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;overflow:auto;padding:2px}
+.instrument-card{padding:15px 12px;border-radius:15px;text-align:left;background:linear-gradient(145deg,#202c42,#121a29);border:1px solid #ffffff18;display:flex;align-items:center;gap:12px;min-height:75px}
+.instrument-card.active{border-color:#ffc400a0;background:linear-gradient(145deg,#493b1c,#1c2330)}
+.instrument-card .emoji{font-size:28px}.instrument-card b{display:block;font-size:13px}.instrument-card small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.footer{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:10px;padding:0 3px 4px}
+.modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:20;padding:18px}.modal.show{display:grid}
+.dialog{width:min(480px,100%);max-height:85dvh;overflow:auto;background:#151e2e;border:1px solid #ffffff20;border-radius:20px;padding:20px;box-shadow:0 20px 60px #0009}
+.dialog h2{margin:0 0 12px}.dialog p{color:#b5c1d4;font-size:13px;line-height:1.6}.dialog .primary{width:100%;margin-top:8px}
+.settingrow{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #ffffff12;font-size:13px}
+select{background:#222e43;color:#fff;border:1px solid #ffffff22;border-radius:9px;padding:8px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translate(-50%,20px);background:#202b40;border:1px solid #ffffff20;padding:10px 15px;border-radius:12px;opacity:0;transition:.2s;z-index:30;pointer-events:none;font-size:12px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:750px){.app{padding-left:24px;padding-right:24px}.key{font-size:13px}.panel{padding:17px}.instrument-grid{grid-template-columns:repeat(3,1fr)}}
+@media(orientation:landscape) and (max-height:560px){
+ .app{gap:6px;padding-left:10px;padding-right:10px}header{padding:3px 2px}.logo{width:32px;height:32px}.brand h1{font-size:16px}
+ .tabs{max-width:540px}.tab{padding:7px}.panel{padding:8px;gap:6px}.panel-title h2{font-size:13px}
+ .piano-shell{padding:6px}.piano-info{padding-bottom:4px}.keyboard{min-height:80px}
+ .toolbar{gap:5px}.chip{padding:5px 8px}.footer{font-size:9px}
+ .drum-grid{gap:6px}.pad{gap:3px}.pad .emoji{font-size:26px}
+}
+@media(orientation:portrait) and (max-width:520px){.app{gap:9px}.piano-shell{min-height:220px}.keyboard{min-height:160px}.panel{padding:10px}.instrument-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">♫</div><div><h1>KévStudio</h1><small>YOUR POCKET MUSIC STUDIO</small></div></div>
+ <div class="head-actions"><button class="iconbtn" id="rotateBtn" title="Mode paysage">⛶</button><button class="iconbtn" id="helpBtn" title="Comment utiliser">?</button><button class="iconbtn" id="settingsBtn" title="Réglages">⚙</button></div>
+</header>
+<nav class="tabs">
+ <button class="tab active" data-tab="piano">🎹 Piano</button>
+ <button class="tab" data-tab="drums">🥁 Drum</button>
+ <button class="tab" data-tab="instruments">🎸 Instruments</button>
+</nav>
+<div class="toolbar">
+ <span class="sub" id="currentLabel">PIANO • CLAVIER 2 OCTAVES</span><div class="spacer"></div>
+ <button class="chip" id="octaveDown">− Octave</button><button class="chip" id="octaveUp">+ Octave</button>
+</div>
+<section class="panel active" id="pianoPanel">
+ <div class="panel-title"><div><h2>Clavier piano</h2><span class="sub">Touche les notes pour jouer librement</span></div><select class="instrument-select" id="pianoSound"><option value="piano">Piano acoustique</option><option value="epiano">Piano électrique</option><option value="organ">Orgue</option><option value="synth">Synthé doux</option><option value="strings">Cordes</option><option value="flute">Flûte</option></select></div>
+ <div class="piano-shell"><div class="piano-info"><span id="rangeLabel">DO4 → SI5</span><span>Touches blanches + noires</span></div><div class="keyboard" id="keyboard"></div></div>
+</section>
+<section class="panel" id="drumsPanel">
+ <div class="panel-title"><div><h2>Drum machine</h2><span class="sub">Tape les pads pour créer ton rythme</span></div><span class="sub">6 pads</span></div>
+ <div class="drum-grid" id="drumGrid">
+  <button class="pad" data-drum="kick"><span class="emoji">🥁</span><b>Grosse caisse</b><small>KICK</small></button>
+  <button class="pad" data-drum="snare"><span class="emoji">🪘</span><b>Caisse claire</b><small>SNARE</small></button>
+  <button class="pad" data-drum="hihat"><span class="emoji">🔔</span><b>Charleston</b><small>HI-HAT</small></button>
+  <button class="pad" data-drum="clap"><span class="emoji">👏</span><b>Clap</b><small>HAND CLAP</small></button>
+  <button class="pad" data-drum="tom"><span class="emoji">🪘</span><b>Tom</b><small>TOM</small></button>
+  <button class="pad" data-drum="cymbal"><span class="emoji">✨</span><b>Cymbale</b><small>CRASH</small></button>
+ </div>
+</section>
+<section class="panel" id="instrumentsPanel">
+ <div class="panel-title"><div><h2>Choisir un instrument</h2><span class="sub">Sélectionne un son puis joue sur le clavier</span></div></div>
+ <div class="instrument-grid" id="instrumentGrid">
+  <button class="instrument-card active" data-sound="piano"><span class="emoji">🎹</span><span><b>Piano</b><small>Acoustique</small></span></button>
+  <button class="instrument-card" data-sound="epiano"><span class="emoji">🎹</span><span><b>Piano électrique</b><small>Son doux et rond</small></span></button>
+  <button class="instrument-card" data-sound="organ"><span class="emoji">🎼</span><span><b>Orgue</b><small>Son continu</small></span></button>
+  <button class="instrument-card" data-sound="synth"><span class="emoji">🎛️</span><span><b>Synthétiseur</b><small>Son électronique</small></span></button>
+  <button class="instrument-card" data-sound="strings"><span class="emoji">🎻</span><span><b>Cordes</b><small>Ensemble orchestral</small></span></button>
+  <button class="instrument-card" data-sound="flute"><span class="emoji">🪈</span><span><b>Flûte</b><small>Son aérien</small></span></button>
+  <button class="instrument-card" data-sound="bass"><span class="emoji">🎸</span><span><b>Basse</b><small>Basse électrique</small></span></button>
+ </div>
+ <div class="sub">L'instrument sélectionné est utilisé dans l'onglet Piano.</div>
+</section>
+<div class="footer"><span>🎧 Utilise un casque pour un meilleur son</span><span>KévStudio • Mode hors ligne</span></div>
+</div>
+<div class="modal" id="helpModal"><div class="dialog">
+ <h2>Bienvenue dans KévStudio 🎶</h2>
+ <p>KévStudio est un petit studio musical : pas de score, pas de compétition. Tu joues librement avec les instruments.</p>
+ <div class="settingrow"><b>🎹 Piano</b><span>Joue les notes DO, RÉ, MI, FA, SOL, LA, SI.</span></div>
+ <div class="settingrow"><b>🥁 Drum</b><span>Tape les six pads pour jouer des percussions.</span></div>
+ <div class="settingrow"><b>🎸 Instruments</b><span>Choisis un timbre, puis reviens au Piano pour jouer.</span></div>
+ <p><b>Sur mobile :</b> tourne ton téléphone à l'horizontale pour agrandir le clavier. Appuie sur ⛶ pour demander le plein écran et le verrouillage paysage si ton navigateur l'autorise.</p>
+ <p>Le son est généré sur l'appareil. Une connexion Internet n'est pas nécessaire.</p>
+ <button class="primary" id="closeHelp">COMPRIS</button>
+</div></div>
+<div class="modal" id="settingsModal"><div class="dialog">
+ <h2>Réglages</h2>
+ <div class="settingrow"><span>Volume général</span><input id="volume" type="range" min="0" max="100" value="70"></div>
+ <div class="settingrow"><span>Afficher les noms des notes</span><input id="labels" type="checkbox" checked></div>
+ <p>Les réglages restent sur cet appareil.</p><button class="primary" id="closeSettings">TERMINÉ</button>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+let ctx=null,master=null,volume=.7,currentSound='piano',baseOctave=4;
+const whiteNames=['DO','RÉ','MI','FA','SOL','LA','SI'];
+const whiteOffsets=[0,2,4,5,7,9,11],blackOffsets=[1,3,6,8,10],blackAfter=[0,1,3,4,5];
+function audio(){if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=volume;master.connect(ctx.destination)}if(ctx.state==='suspended')ctx.resume()}
+function envelope(g,t,peak,attack=.015,decay=.7){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+decay)}
+function note(midi){audio();let t=ctx.currentTime,f=440*Math.pow(2,(midi-69)/12),type=currentSound;
+ let g=ctx.createGain(),filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=type==='flute'?1800:type==='strings'?3200:4500;g.connect(filter);filter.connect(master);
+ let waves=type==='organ'?['sine','sine','triangle']:type==='epiano'?['sine','triangle']:type==='strings'?['sawtooth','triangle']:type==='flute'?['sine']:type==='bass'?['triangle','sine']:type==='synth'?['sawtooth']:['triangle','sine'];
+ let peak=type==='strings'?.12:type==='flute'?.18:type==='bass'?.27:.24;
+ envelope(g,t,peak,type==='strings'?.12:type==='flute'?.04:.012,type==='organ'?1.5:type==='strings'?1.4:type==='bass'?.65:1.0);
+ waves.forEach((w,i)=>{let o=ctx.createOscillator(),og=ctx.createGain();o.type=w;o.frequency.value=f*(i===1?2:i===2?3:1);og.gain.value=i===0?1:i===1?.28:.12;o.connect(og);og.connect(g);o.start(t);o.stop(t+1.55)});
+}
+function noise(t,duration){let b=ctx.createBuffer(1,Math.floor(ctx.sampleRate*duration),ctx.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;let s=ctx.createBufferSource();s.buffer=b;return s}
+function drum(kind){audio();let t=ctx.currentTime,g=ctx.createGain();g.connect(master);
+ if(kind==='kick'){let o=ctx.createOscillator();o.type='sine';o.frequency.setValueAtTime(145,t);o.frequency.exponentialRampToValueAtTime(42,t+.22);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.42);o.connect(g);o.start(t);o.stop(t+.45)}
+ else if(kind==='tom'){let o=ctx.createOscillator();o.type='sine';o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(75,t+.2);g.gain.setValueAtTime(.65,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);o.start(t);o.stop(t+.32)}
+ else {let n=noise(t,kind==='cymbal'?.9:.22),f=ctx.createBiquadFilter();f.type=kind==='hihat'||kind==='cymbal'?'highpass':'bandpass';f.frequency.value=kind==='hihat'?7000:kind==='cymbal'?4500:kind==='snare'?1800:1200;n.connect(f);f.connect(g);let dur=kind==='cymbal'?.8:kind==='hihat'?.09:.19;g.gain.setValueAtTime(kind==='clap'?.55:.45,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);n.start(t);n.stop(t+dur)}
+}
+function buildKeyboard(){let kb=$('keyboard');kb.innerHTML='';let white=[];
+ for(let oct=0;oct<2;oct++)whiteOffsets.forEach((off,i)=>{let midi=12*(baseOctave+1+oct)+off,k=document.createElement('button');k.className='key';k.dataset.midi=midi;k.innerHTML=$('labels').checked?`${whiteNames[i]}<small>${baseOctave+oct}</small>`:'';kb.appendChild(k);white.push(k)});
+ blackOffsets.forEach((off,i)=>{let midi=12*(baseOctave+1)+off,k=document.createElement('button');k.className='key black';k.dataset.midi=midi;k.style.left=`calc(${(blackAfter[i]+1)*100/14}% - 3.55%)`;k.textContent=$('labels').checked?['DO♯','RÉ♯','FA♯','SOL♯','LA♯'][i]:'';kb.appendChild(k)});
+ // second octave black keys
+ blackOffsets.forEach((off,i)=>{let midi=12*(baseOctave+2)+off,k=document.createElement('button');k.className='key black';k.dataset.midi=midi;k.style.left=`calc(${(blackAfter[i]+8)*100/14}% - 3.55%)`;k.textContent=$('labels').checked?['DO♯','RÉ♯','FA♯','SOL♯','LA♯'][i]:'';kb.appendChild(k)});
+ $('rangeLabel').textContent=`DO${baseOctave} → SI${baseOctave+1}`;
+}
+function playKey(k){let m=+k.dataset.midi;note(m);k.classList.add('pressed');setTimeout(()=>k.classList.remove('pressed'),150)}
+$('keyboard').addEventListener('pointerdown',e=>{let k=e.target.closest('.key');if(!k)return;e.preventDefault();playKey(k)});
+$('drumGrid').addEventListener('pointerdown',e=>{let p=e.target.closest('.pad');if(!p)return;e.preventDefault();drum(p.dataset.drum);p.classList.add('hit');setTimeout(()=>p.classList.remove('hit'),130)});
+function selectSound(s){currentSound=s;$('pianoSound').value=s;document.querySelectorAll('.instrument-card').forEach(c=>c.classList.toggle('active',c.dataset.sound===s));toast(({piano:'Piano acoustique',epiano:'Piano électrique',organ:'Orgue',synth:'Synthétiseur',strings:'Cordes',flute:'Flûte',bass:'Basse'})[s]+' sélectionné')}
+document.querySelectorAll('[data-sound]').forEach(c=>c.addEventListener('click',()=>{selectSound(c.dataset.sound);showTab('piano')}));
+$('pianoSound').addEventListener('change',e=>selectSound(e.target.value));
+function showTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));$(tab+'Panel').classList.add('active');$('currentLabel').textContent=({piano:'PIANO • CLAVIER 2 OCTAVES',drums:'DRUM MACHINE • PADS DE PERCUSSION',instruments:'INSTRUMENTS • CHOISIS TON SON'})[tab];$('octaveDown').style.display=tab==='piano'?'':'none';$('octaveUp').style.display=tab==='piano'?'':'none'}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+$('octaveDown').addEventListener('click',()=>{baseOctave=Math.max(1,baseOctave-1);buildKeyboard()});
+$('octaveUp').addEventListener('click',()=>{baseOctave=Math.min(6,baseOctave+1);buildKeyboard()});
+$('labels').addEventListener('change',buildKeyboard);
+$('volume').addEventListener('input',e=>{volume=e.target.value/100;if(master)master.gain.value=volume});
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),1400)}
+$('helpBtn').addEventListener('click',()=>$('helpModal').classList.add('show'));$('closeHelp').addEventListener('click',()=>$('helpModal').classList.remove('show'));
+$('settingsBtn').addEventListener('click',()=>$('settingsModal').classList.add('show'));$('closeSettings').addEventListener('click',()=>$('settingsModal').classList.remove('show'));
+['helpModal','settingsModal'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target.id===id)$(id).classList.remove('show')}));
+$('rotateBtn').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();if(screen.orientation?.lock)await screen.orientation.lock('landscape');toast('Mode paysage activé')}catch(e){toast('Tourne ton téléphone à l’horizontale')}});
+document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey)return;let map={a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12,o:13,l:14,p:15};let idx=map[e.key.toLowerCase()];if(idx!==undefined){let keys=[...$('keyboard').querySelectorAll('.key:not(.black)')],k=keys[idx];if(k)playKey(k)}});
+buildKeyboard();showTab('piano');
+})();
+</script>
+</body></html>
